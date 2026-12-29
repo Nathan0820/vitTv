@@ -6,32 +6,40 @@ import { channels } from './channels'
 import { playPowerClick, playChannelSwitch, playStaticBurst, startHum, stopHum } from './utils/sounds'
 
 const STATIC_DURATION = 300
+const TUNING_LIMIT = 5000
 // How long after one digit a second one still counts as part of the same number
 const DIGIT_WINDOW = 1000
 
 function App() {
   const [currentChannel, setCurrentChannel] = useState(1)
-  // How many times each channel has been left, so every visit starts its next program
-  const [visits, setVisits] = useState({})
+  // Which program each channel is on. Leaving a channel moves it to its next program.
+  const [programs, setPrograms] = useState({})
   const [isOn, setIsOn] = useState(false)
   const [isSwitching, setIsSwitching] = useState(false)
   const [hasBeenOn, setHasBeenOn] = useState(false)
+  // What the player is doing: 'tuning', 'playing', 'blocked' or 'failed'
+  const [picture, setPicture] = useState('tuning')
   const switchTimerRef = useRef(null)
   const typedRef = useRef({ digits: '', time: 0 })
 
   const channel = channels.find(c => c.id === currentChannel)
-  const programIndex = (visits[currentChannel] ?? 0) % (channel.programs.length || 1)
+  const programIndex = programs[currentChannel] ?? 0
 
   const handleChannelChange = useCallback((channelId) => {
     if (!isOn || channelId === currentChannel) return
     clearTimeout(switchTimerRef.current)
-    setVisits(v => ({ ...v, [currentChannel]: (v[currentChannel] ?? 0) + 1 }))
+    setPrograms(p => ({ ...p, [currentChannel]: (programIndex + 1) % (channel.programs.length || 1) }))
+    setPicture('tuning')
     setCurrentChannel(channelId)
     setIsSwitching(true)
     playChannelSwitch()
     playStaticBurst()
     switchTimerRef.current = setTimeout(() => setIsSwitching(false), STATIC_DURATION)
-  }, [currentChannel, isOn])
+  }, [currentChannel, channel, programIndex, isOn])
+
+  const handleProgramChange = useCallback((index) => {
+    setPrograms(p => ({ ...p, [currentChannel]: index }))
+  }, [currentChannel])
 
   const togglePower = useCallback(() => {
     clearTimeout(switchTimerRef.current)
@@ -39,6 +47,7 @@ function App() {
     playPowerClick()
     if (!isOn) {
       setIsOn(true)
+      setPicture('tuning')
       setHasBeenOn(true)
       startHum()
     } else {
@@ -46,6 +55,13 @@ function App() {
       setIsOn(false)
     }
   }, [isOn])
+
+  // Never leave anyone stuck behind the static: if nothing plays, show the player so they can press play
+  useEffect(() => {
+    if (!isOn || picture !== 'tuning') return
+    const timer = setTimeout(() => setPicture('blocked'), TUNING_LIMIT)
+    return () => clearTimeout(timer)
+  }, [isOn, picture, currentChannel, programIndex])
 
   // Keyboard remote: digits pick a channel (1 then 2 for channel 12), left/right surfs, P toggles power
   useEffect(() => {
@@ -84,6 +100,9 @@ function App() {
         isOn={isOn}
         isSwitching={isSwitching}
         hasBeenOn={hasBeenOn}
+        picture={picture}
+        onPicture={setPicture}
+        onProgramChange={handleProgramChange}
         onChannelChange={handleChannelChange}
         onPowerToggle={togglePower}
       />

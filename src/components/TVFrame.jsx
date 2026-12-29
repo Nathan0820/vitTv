@@ -2,7 +2,10 @@ import TVScreen from './TVScreen'
 import TVControls from './TVControls'
 import TVBrand from './TVBrand'
 
-export default function TVFrame({ channels, channel, programIndex, isOn, isSwitching, hasBeenOn, onChannelChange, onPowerToggle }) {
+export default function TVFrame({
+  channels, channel, programIndex, isOn, isSwitching, hasBeenOn, picture,
+  onPicture, onProgramChange, onChannelChange, onPowerToggle,
+}) {
   return (
     <div className="tv" style={{ '--channel': channel.color }}>
       {/* Light from the screen, tinted by the channel, falling on the wall behind */}
@@ -16,6 +19,9 @@ export default function TVFrame({ channels, channel, programIndex, isOn, isSwitc
           isOn={isOn}
           isSwitching={isSwitching}
           hasBeenOn={hasBeenOn}
+          picture={picture}
+          onPicture={onPicture}
+          onProgramChange={onProgramChange}
           onPowerToggle={onPowerToggle}
         />
         <TVControls

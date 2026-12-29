@@ -1,4 +1,4 @@
-import { getYouTubeEmbedUrl } from '../utils/youtube'
+import YouTubePlayer from './YouTubePlayer'
 
 function NoSignal({ channels, channel }) {
   return (
@@ -16,35 +16,46 @@ function NoSignal({ channels, channel }) {
   )
 }
 
-export default function TVScreen({ channels, channel, programIndex, isOn, isSwitching, hasBeenOn, onPowerToggle }) {
+export default function TVScreen({
+  channels, channel, programIndex, isOn, isSwitching, hasBeenOn, picture,
+  onPicture, onProgramChange, onPowerToggle,
+}) {
   const program = channel.programs[programIndex]
+  const isOffAir = !program || picture === 'failed'
 
   return (
     <div className="bezel">
       <div className="crt">
-        {isOn ? (
-          <div className="crt-picture">
-            {isSwitching ? (
-              <div className="static-noise" />
-            ) : program ? (
-              <iframe
-                src={getYouTubeEmbedUrl(channel.programs.map(p => p.videoId), programIndex)}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                className="w-full h-full border-0 block scale-135"
-                title={`${channel.name}: ${program.title}`}
-              />
-            ) : (
-              <NoSignal channels={channels} channel={channel} />
-            )}
+        {/* Stays mounted once used, even when the TV is off, so the player is kept */}
+        {hasBeenOn && (
+          <div className={isOn ? 'crt-picture' : 'crt-standby'}>
+            <YouTubePlayer
+              programs={channel.programs}
+              programIndex={programIndex}
+              isOn={isOn}
+              onPicture={onPicture}
+              onProgramChange={onProgramChange}
+            />
 
-            {/* The key restarts the fade on each channel */}
-            <div key={channel.id} className="osd" aria-hidden="true">
-              <p className="text-[clamp(1.5rem,6.5cqw,3.25rem)]">CH {channel.id} {channel.name}</p>
-              <p className="text-[clamp(1.125rem,3.8cqw,1.875rem)]">{program ? program.title : 'Off air'}</p>
-            </div>
+            {isOn && (
+              <>
+                {isSwitching || (picture === 'tuning' && !isOffAir) ? (
+                  <div className="static-noise" />
+                ) : isOffAir && (
+                  <NoSignal channels={channels} channel={channel} />
+                )}
+
+                {/* The key restarts the fade on each program */}
+                <div key={`${channel.id}-${programIndex}`} className="osd" aria-hidden="true">
+                  <p className="text-[clamp(1.5rem,6.5cqw,3.25rem)]">CH {channel.id} {channel.name}</p>
+                  <p className="text-[clamp(1.125rem,3.8cqw,1.875rem)]">{program ? program.title : 'Off air'}</p>
+                </div>
+              </>
+            )}
           </div>
-        ) : (
+        )}
+
+        {!isOn && (
           // A bigger target for the power button, which keyboard and screen reader users already have
           <div className="crt-off" onClick={onPowerToggle}>
             {hasBeenOn && <div className="crt-collapse" />}

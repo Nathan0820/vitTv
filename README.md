@@ -46,7 +46,7 @@ Edit `src/channels.js`. Each station has a name, a genre, a color and a list of 
 { title: 'Charade, 1963', videoId: 'VhGNhwOtbVs' }
 ```
 
-The `videoId` is the part after `v=` in a YouTube link. Programs play in order and then start again, and coming back to a station starts its next program. Leave `programs` empty to show the "No signal" test card.
+The `videoId` is the part after `v=` in a YouTube link. Programs play in order and then start again, and coming back to a station starts its next program. Videos that no longer work are skipped. Leave `programs` empty to show the "No signal" test card.
 
 ## Running Locally
 

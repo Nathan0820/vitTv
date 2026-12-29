@@ -250,6 +250,9 @@
 }
 
 .crt-picture,
+.crt-standby,
+.player,
+.player iframe,
 .crt-off,
 .crt-glass,
 .static-noise {
@@ -301,8 +304,14 @@
   animation: static-jump 240ms steps(1) infinite;
 }
 
+.crt-standby { visibility: hidden; }
+
+/* Fills the 4:3 screen with a 16:9 video, which also crops YouTube's title bar */
+.player { scale: 1.35; }
+
 .test-card {
-  height: 100%;
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
 }
