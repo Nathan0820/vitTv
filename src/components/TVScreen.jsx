@@ -16,7 +16,9 @@ function NoSignal({ channels, channel }) {
   )
 }
 
-export default function TVScreen({ channels, channel, isOn, isSwitching, hasBeenOn, onPowerToggle }) {
+export default function TVScreen({ channels, channel, programIndex, isOn, isSwitching, hasBeenOn, onPowerToggle }) {
+  const program = channel.programs[programIndex]
+
   return (
     <div className="bezel">
       <div className="crt">
@@ -24,13 +26,13 @@ export default function TVScreen({ channels, channel, isOn, isSwitching, hasBeen
           <div className="crt-picture">
             {isSwitching ? (
               <div className="static-noise" />
-            ) : channel.videoId ? (
+            ) : program ? (
               <iframe
-                src={getYouTubeEmbedUrl(channel.videoId)}
+                src={getYouTubeEmbedUrl(channel.programs.map(p => p.videoId), programIndex)}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
                 className="w-full h-full border-0 block scale-135"
-                title={`Channel ${channel.id}: ${channel.name}`}
+                title={`${channel.name}: ${program.title}`}
               />
             ) : (
               <NoSignal channels={channels} channel={channel} />
@@ -38,8 +40,8 @@ export default function TVScreen({ channels, channel, isOn, isSwitching, hasBeen
 
             {/* The key restarts the fade on each channel */}
             <div key={channel.id} className="osd" aria-hidden="true">
-              <p className="text-[clamp(1.75rem,7cqw,3.5rem)]">CH {channel.id}</p>
-              <p className="text-[clamp(1.25rem,4.2cqw,2.125rem)]">{channel.name}</p>
+              <p className="text-[clamp(1.5rem,6.5cqw,3.25rem)]">CH {channel.id} {channel.name}</p>
+              <p className="text-[clamp(1.125rem,3.8cqw,1.875rem)]">{program ? program.title : 'Off air'}</p>
             </div>
           </div>
         ) : (

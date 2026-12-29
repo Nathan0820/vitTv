@@ -1,15 +1,32 @@
 # Welcome to VitTv!
 
-A retro-style TV interface built with React and Vite. Watch vintage shows or commercials by changing channels on a vintage TV set.
+A retro-style TV interface built with React and Vite. Flick between 12 themed stations, from news and cartoons to classic films, on a vintage TV set.
 
 ## Features
 
 - Retro TV design with vintage aesthetics
-- Channel switching to browse different YouTube videos
-- On-screen channel names, and a test card for channels that are off air
+- 12 named stations, each with its own line-up of YouTube videos
+- On-screen station and program names, and a test card for channels that are off air
 - Power on/off functionality
 - Keyboard remote control
 - Responsive design
+
+## Stations
+
+| Channel | Name | What's on |
+| --- | --- | --- |
+| 1 | Ad Break | 80s commercials |
+| 2 | Newsline | News |
+| 3 | Treehouse | Kids |
+| 4 | Toon Time | Cartoons |
+| 5 | The Easel | Art |
+| 6 | Quiz Box | Game shows |
+| 7 | Jukebox | Music |
+| 8 | Skywatch | Weather |
+| 9 | Wild Side | Nature |
+| 10 | Golden Ads | 50s & 60s commercials |
+| 11 | Byte TV | Computers & games |
+| 12 | Midnight Movies | Classic films |
 
 ## Keyboard Controls
 
@@ -23,7 +40,13 @@ If you click on the video, YouTube takes over the keyboard. Click anywhere outsi
 
 ## Changing the Channels
 
-Edit `src/channels.js`. Each channel has a name, a YouTube video ID and a color. Leave `videoId` empty to show the "No signal" test card.
+Edit `src/channels.js`. Each station has a name, a genre, a color and a list of programs:
+
+```js
+{ title: 'Charade, 1963', videoId: 'VhGNhwOtbVs' }
+```
+
+The `videoId` is the part after `v=` in a YouTube link. Programs play in order and then start again, and coming back to a station starts its next program. Leave `programs` empty to show the "No signal" test card.
 
 ## Running Locally
 

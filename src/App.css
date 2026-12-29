@@ -146,17 +146,27 @@
 
 .led {
   display: grid;
-  place-items: center;
-  height: 64px;
+  place-content: center;
+  justify-items: center;
+  height: 80px;
   border-radius: 8px;
   font-family: var(--font-screen);
-  font-size: 56px;
   line-height: 1;
-  letter-spacing: 0.06em;
-  text-indent: 0.06em;
   color: #6b2a24;
   background: #120706;
   box-shadow: inset 0 3px 8px #000, 0 1px 0 rgb(255 255 255 / 0.1);
+}
+
+.led-number {
+  font-size: 48px;
+  line-height: 42px;
+  letter-spacing: 0.06em;
+  text-indent: 0.06em;
+}
+
+.led-name {
+  font-size: 20px;
+  white-space: nowrap;
 }
 
 .led-on {
@@ -282,7 +292,7 @@
   color: var(--osd);
   text-shadow: 0 0 3px #000, 0 0 3px #000, 2px 2px 0 #000;
   pointer-events: none;
-  animation: osd-fade 3.2s linear forwards;
+  animation: osd-fade 4s linear forwards;
 }
 
 .static-noise {

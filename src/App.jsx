@@ -11,6 +11,8 @@ const DIGIT_WINDOW = 1000
 
 function App() {
   const [currentChannel, setCurrentChannel] = useState(1)
+  // How many times each channel has been left, so every visit starts its next program
+  const [visits, setVisits] = useState({})
   const [isOn, setIsOn] = useState(false)
   const [isSwitching, setIsSwitching] = useState(false)
   const [hasBeenOn, setHasBeenOn] = useState(false)
@@ -18,10 +20,12 @@ function App() {
   const typedRef = useRef({ digits: '', time: 0 })
 
   const channel = channels.find(c => c.id === currentChannel)
+  const programIndex = (visits[currentChannel] ?? 0) % (channel.programs.length || 1)
 
   const handleChannelChange = useCallback((channelId) => {
     if (!isOn || channelId === currentChannel) return
     clearTimeout(switchTimerRef.current)
+    setVisits(v => ({ ...v, [currentChannel]: (v[currentChannel] ?? 0) + 1 }))
     setCurrentChannel(channelId)
     setIsSwitching(true)
     playChannelSwitch()
@@ -76,6 +80,7 @@ function App() {
       <TVFrame
         channels={channels}
         channel={channel}
+        programIndex={programIndex}
         isOn={isOn}
         isSwitching={isSwitching}
         hasBeenOn={hasBeenOn}
@@ -86,7 +91,7 @@ function App() {
         <KeyHints />
       </div>
       <p role="status" className="sr-only">
-        {isOn ? `Channel ${channel.id}: ${channel.name}` : 'TV is off'}
+        {isOn ? `Channel ${channel.id}: ${channel.name}, ${channel.genre}` : 'TV is off'}
       </p>
     </main>
   )

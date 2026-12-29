@@ -8,7 +8,8 @@ export default function ChannelButtons({ channels, currentChannel, isOn, onChann
           className="key"
           style={{ '--key': channel.color }}
           disabled={!isOn}
-          aria-label={`Channel ${channel.id}: ${channel.name}`}
+          aria-label={`Channel ${channel.id}: ${channel.name}, ${channel.genre}`}
+          title={`${channel.name} (${channel.genre})`}
           aria-pressed={isOn && currentChannel === channel.id}
           onClick={() => onChannelChange(channel.id)}
         >
