@@ -99,7 +99,7 @@ export function startHum() {
 
   humOsc.type = 'sawtooth'
   humOsc.frequency.value = 60
-  humGain.gain.value = 0
+  humGain.gain.setValueAtTime(0, ctx.currentTime)
   humGain.gain.linearRampToValueAtTime(0.018, ctx.currentTime + 0.5)
 
   filter.type = 'lowpass'
@@ -114,11 +114,13 @@ export function startHum() {
 export function stopHum() {
   if (!humOsc || !humGain) return
   const ctx = getContext()
-  humGain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.3)
-  const oscRef = humOsc
-  setTimeout(() => {
-    try { oscRef.stop() } catch {}
-  }, 350)
+  const now = ctx.currentTime
+  // Anchor the current volume first, otherwise the fade jumps straight to silence
+  const volume = humGain.gain.value
+  humGain.gain.cancelScheduledValues(now)
+  humGain.gain.setValueAtTime(volume, now)
+  humGain.gain.linearRampToValueAtTime(0, now + 0.3)
+  humOsc.stop(now + 0.35)
   humOsc = null
   humGain = null
 }

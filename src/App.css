@@ -1,5 +1,3 @@
-@import "tailwindcss";
-
 /* 80s/90s room - dark with subtle grid */
 .era-80s-room {
   background: 
@@ -88,6 +86,19 @@
   }
 }
 
+/* Brief brightness dip when a picture appears */
+@keyframes tune-in {
+  0% { opacity: 0.88; }
+  50% { opacity: 0.94; }
+  100% { opacity: 1; }
+}
+
+/* Channel title: hold, then fade away */
+@keyframes title-fade {
+  0%, 90% { opacity: 1; visibility: visible; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
 @keyframes staticMove {
   0% { 
     transform: translateY(0) translateX(0); 
@@ -147,15 +158,6 @@
   }
 }
 
-@keyframes neon-pulse {
-  0%, 100% {
-    box-shadow: 0 0 5px rgba(0, 255, 255, 0.3);
-  }
-  50% {
-    box-shadow: 0 0 20px rgba(0, 255, 255, 0.6);
-  }
-}
-
 .animate-flicker {
   animation: flicker 0.15s infinite;
 }
@@ -168,8 +170,12 @@
   animation: glow 2s ease-in-out infinite;
 }
 
-.perspective-1000 {
-  perspective: 1000px;
+.animate-tune-in {
+  animation: tune-in 0.12s ease-out;
+}
+
+.animate-title-fade {
+  animation: title-fade 2s linear forwards;
 }
 
 /* 80s/90s display font - LED/digital style */
@@ -228,6 +234,11 @@ button {
   will-change: transform, box-shadow;
 }
 
+button:focus-visible {
+  outline: 3px solid #67e8f9;
+  outline-offset: 3px;
+}
+
 /* Enhanced screen bezel effect */
 .tv-frame {
   position: relative;
@@ -272,4 +283,17 @@ button {
   );
   pointer-events: none;
   z-index: 5;
+}
+
+/* Respect visitors who ask their device for less motion */
+@media (prefers-reduced-motion: reduce) {
+  .static-lines,
+  .static-noise,
+  .channel-title,
+  .animate-flicker,
+  .animate-tune-in,
+  .animate-pulse-custom,
+  .animate-glow {
+    animation: none;
+  }
 }

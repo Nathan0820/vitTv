@@ -11,20 +11,23 @@ const CHANNEL_STYLES = {
 
 export default function ChannelButtons({ videos, currentChannel, isOn, onChannelChange }) {
   return (
-    <div className="flex gap-2.5 flex-wrap justify-center my-10">
+    <div className="flex gap-2.5 flex-wrap justify-center my-10 short:order-1 short:col-span-2 short:my-5 short:gap-1.5">
       {videos.map((video) => {
         const isActive = currentChannel === video.id && isOn
         const style = CHANNEL_STYLES[video.id] || CHANNEL_STYLES[1]
         return (
           <button
             key={video.id}
+            type="button"
             disabled={!isOn}
-            className={`w-12 h-12 md:w-14 md:h-14 rounded-lg border-2 text-base md:text-lg font-bold transition-all duration-300 relative p-4 font-display-80s ${
+            aria-label={`Channel ${video.id}`}
+            aria-pressed={isActive}
+            className={`w-12 h-12 md:w-14 md:h-14 short:w-12 short:h-12 rounded-lg border-2 text-base md:text-lg font-bold transition-all duration-300 relative font-display-80s ${
               isActive
                 ? `${style.active} shadow-[0_0_15px_rgba(0,255,255,0.5),0_4px_12px_rgba(0,0,0,0.5),inset_0_2px_6px_rgba(255,255,255,0.2)] animate-pulse-custom cursor-pointer`
                 : `${style.inactive} shadow-[0_4px_12px_rgba(0,0,0,0.6),inset_0_2px_6px_rgba(255,255,255,0.1)] cursor-pointer opacity-90`
             } ${!isOn ? 'cursor-not-allowed opacity-40 grayscale' : ''}`}
-            onClick={() => isOn && onChannelChange(video.id)}
+            onClick={() => onChannelChange(video.id)}
           >
             <span className="relative z-10">{video.id}</span>
             {isActive && (

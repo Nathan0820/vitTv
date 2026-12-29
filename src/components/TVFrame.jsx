@@ -5,7 +5,6 @@ export default function TVFrame({ isOn, isSwitching, videoId, videoTitle, videos
   return (
     <div className="relative">
       {/* Room glow - large diffused light cast onto the wall behind the TV */}
-      {/* Room glow - large diffused light cast onto the wall behind the TV */}
       <div
         className="absolute -inset-28 md:-inset-44 rounded-full pointer-events-none transition-opacity duration-700"
         style={{
@@ -20,13 +19,13 @@ export default function TVFrame({ isOn, isSwitching, videoId, videoTitle, videos
           : 'shadow-[0_25px_60px_rgba(0,0,0,0.8),0_0_0_1px_rgba(180,190,200,0.2),inset_0_2px_8px_rgba(255,255,255,0.04)]'
       }`}>
         <TVScreen isOn={isOn} isSwitching={isSwitching} videoId={videoId} videoTitle={videoTitle} />
-      <TVControls 
-        videos={videos}
-        currentChannel={currentChannel}
-        isOn={isOn}
-        onChannelChange={onChannelChange}
-        onPowerToggle={onPowerToggle}
-      />
+        <TVControls
+          videos={videos}
+          currentChannel={currentChannel}
+          isOn={isOn}
+          onChannelChange={onChannelChange}
+          onPowerToggle={onPowerToggle}
+        />
       </div>
     </div>
   )

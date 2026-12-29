@@ -1,6 +1,6 @@
 export default function ChannelDisplay({ currentChannel, isOn }) {
   return (
-    <div className="flex items-center justify-center mb-4">
+    <div className="flex items-center justify-center mb-4 short:mb-0 short:justify-end">
       <div className={`flex items-center gap-3 bg-[#1a0a0a] px-5 py-3 rounded border-2 border-[#2a1515] shadow-[inset_0_4px_15px_rgba(0,0,0,0.9),0_0_0_1px_rgba(80,0,0,0.3)] min-w-[120px] relative overflow-hidden transition-opacity duration-300 ${
         isOn ? 'shadow-[0_0_20px_rgba(255,60,60,0.4),inset_0_0_20px_rgba(255,40,40,0.08)]' : 'opacity-50'
       }`}>

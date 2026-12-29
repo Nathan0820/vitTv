@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react'
+import { useState, useRef, useCallback, useEffect } from 'react'
 import './App.css'
 import BackgroundEffects from './components/BackgroundEffects'
 import TVFrame from './components/TVFrame'
@@ -27,18 +27,18 @@ function App() {
   const videoId = currentVideo?.videoId || ''
 
   const handleChannelChange = useCallback((channelId) => {
-    if (channelId === currentChannel) return
+    if (!isOn || channelId === currentChannel) return
     clearTimeout(switchTimerRef.current)
+    setCurrentChannel(channelId)
     setIsSwitching(true)
     playChannelSwitch()
     playStaticBurst()
-    switchTimerRef.current = setTimeout(() => {
-      setCurrentChannel(channelId)
-      setIsSwitching(false)
-    }, STATIC_DURATION)
-  }, [currentChannel])
+    switchTimerRef.current = setTimeout(() => setIsSwitching(false), STATIC_DURATION)
+  }, [currentChannel, isOn])
 
   const togglePower = useCallback(() => {
+    clearTimeout(switchTimerRef.current)
+    setIsSwitching(false)
     playPowerClick()
     if (!isOn) {
       setIsOn(true)
@@ -49,11 +49,32 @@ function App() {
     }
   }, [isOn])
 
+  // Keyboard remote: 1-8 picks a channel, left/right surfs, P toggles power
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
+
+      if (event.key.toLowerCase() === 'p') {
+        togglePower()
+      } else if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        const step = event.key === 'ArrowRight' ? 1 : -1
+        const index = videos.findIndex(v => v.id === currentChannel)
+        handleChannelChange(videos[(index + step + videos.length) % videos.length].id)
+      } else {
+        const video = videos.find(v => String(v.id) === event.key)
+        if (video) handleChannelChange(video.id)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [currentChannel, handleChannelChange, togglePower])
+
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4 md:p-8 relative overflow-hidden era-80s-room">
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 md:p-8 short:p-4 relative overflow-hidden era-80s-room">
       <BackgroundEffects />
       
-      <div className="perspective-800 w-full max-w-[700px] relative z-10">
+      <div className="w-full max-w-[700px] short:max-w-[clamp(500px,calc(133vh-430px),700px)] relative z-10">
         <TVFrame
           isOn={isOn}
           isSwitching={isSwitching}
