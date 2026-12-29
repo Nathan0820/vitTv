@@ -1,25 +1,19 @@
 import ChannelDisplay from './ChannelDisplay'
 import ChannelButtons from './ChannelButtons'
 import PowerButton from './PowerButton'
-import TVBrand from './TVBrand'
 
-export default function TVControls({ videos, currentChannel, isOn, onChannelChange, onPowerToggle }) {
+export default function TVControls({ channels, currentChannel, isOn, onChannelChange, onPowerToggle }) {
   return (
-    <div className="relative z-[1] short:grid short:grid-cols-2 short:gap-x-6">
+    <div className="tv-panel">
       <ChannelDisplay currentChannel={currentChannel} isOn={isOn} />
-      <ChannelButtons 
-        videos={videos} 
+      <PowerButton isOn={isOn} onToggle={onPowerToggle} />
+      <ChannelButtons
+        channels={channels}
         currentChannel={currentChannel}
         isOn={isOn}
-        onChannelChange={onChannelChange} 
+        onChannelChange={onChannelChange}
       />
-      
-      <div className="flex items-center justify-center mt-4 short:mt-0 short:justify-start">
-        <PowerButton isOn={isOn} onToggle={onPowerToggle} />
-      </div>
-
-      <TVBrand />
+      <div className="speaker" />
     </div>
   )
 }
-

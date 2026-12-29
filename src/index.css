@@ -1,29 +1,46 @@
 @import "tailwindcss";
 
-/* `short:` = wide but not tall, like a laptop. Used to keep the whole TV on screen. */
-@custom-variant short (@media (min-width: 640px) and (max-height: 960px));
-
 /* No `* { margin: 0; padding: 0 }` reset here: Tailwind already includes one, and an
    unlayered reset would override every Tailwind spacing class (p-4, my-10, ...). */
 
+:root {
+  color-scheme: dark;
+
+  /* Room: an unlit living room, warm so the screen's light reads as cool */
+  --wall: #15120f;
+  --shelf: #2a1d14;
+  --shelf-edge: #4a3424;
+
+  /* TV: charcoal plastic */
+  --plastic-light: #3b393a;
+  --plastic: #2a2829;
+  --plastic-dark: #1a1919;
+  --ink: #ece7dd;
+  --ink-dim: #aaa39a;
+
+  /* Lights */
+  --led: #ff4a3a;
+  --osd: #6dff8f;
+
+  --font-label: 'Barlow Semi Condensed', 'Arial Narrow', sans-serif;
+  --font-screen: 'VT323', 'Courier New', monospace;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 body {
-  margin: 0;
-  font-family: 'Share Tech Mono', 'Courier New', monospace;
+  font-family: var(--font-label);
+  color: var(--ink);
+  background: var(--wall);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #0d0d14;
-  overflow-x: hidden;
 }
 
-#root {
-  width: 100%;
-  min-height: 100vh;
+::selection {
+  color: var(--wall);
+  background: var(--ink);
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
-button {
-  font-family: inherit;
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
 }

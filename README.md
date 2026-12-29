@@ -6,6 +6,7 @@ A retro-style TV interface built with React and Vite. Watch vintage shows or com
 
 - Retro TV design with vintage aesthetics
 - Channel switching to browse different YouTube videos
+- On-screen channel names, and a test card for channels that are off air
 - Power on/off functionality
 - Keyboard remote control
 - Responsive design
@@ -19,6 +20,10 @@ A retro-style TV interface built with React and Vite. Watch vintage shows or com
 | `←` / `→` | Previous / next channel |
 
 If you click on the video, YouTube takes over the keyboard. Click anywhere outside it to use these keys again.
+
+## Changing the Channels
+
+Edit `src/channels.js`. Each channel has a name, a YouTube video ID and a color. Leave `videoId` empty to show the "No signal" test card.
 
 ## Running Locally
 

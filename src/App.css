@@ -1,299 +1,371 @@
-/* 80s/90s room - dark with subtle grid */
-.era-80s-room {
-  background: 
-    linear-gradient(180deg, #0a0a12 0%, #0d0d18 25%, #12121f 50%, #0d0d18 75%, #0a0a12 100%);
+/* ---------- Room ---------- */
+
+.room {
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: minmax(16px, 1fr) auto minmax(64px, 0.45fr);
+  justify-items: center;
+  padding-inline: 12px;
+  overflow: hidden;
+}
+
+.shelf {
+  grid-row: 3;
+  justify-self: stretch;
+  margin-inline: -12px;
+  padding: 24px 16px 16px;
+  background: linear-gradient(var(--shelf-edge), var(--shelf) 6px, #170f0a);
   position: relative;
 }
 
-/* Horizon grid lines - synthwave aesthetic */
-.era-80s-room::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background-image: 
-    linear-gradient(to bottom, transparent 0%, rgba(0, 255, 255, 0.03) 50%, transparent 100%),
-    repeating-linear-gradient(0deg, transparent, transparent 49px, rgba(0, 200, 255, 0.04) 50px);
-  pointer-events: none;
+.key-hints {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #cbbfb2;
+}
+
+.key-hints kbd {
+  display: inline-block;
+  min-width: 24px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  text-align: center;
+  font: inherit;
+  color: var(--ink);
+  background: rgb(0 0 0 / 0.35);
+}
+
+@media (pointer: coarse) {
+  .key-hints { display: none; }
+}
+
+/* ---------- Cabinet ---------- */
+
+/* Sized from the window height as well, so the whole TV always fits on screen */
+.tv {
+  grid-row: 2;
+  position: relative;
   z-index: 1;
+  width: min(100%, 480px);
 }
 
-/* Subtle vignette + noise */
-.era-80s-room::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background: 
-    radial-gradient(ellipse at center, transparent 35%, rgba(0, 0, 0, 0.5) 100%),
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.02'/%3E%3C/svg%3E");
+.tv-light {
+  position: absolute;
+  inset: -45% -40% 0;
+  background-color: color-mix(in oklab, var(--channel) 35%, #8fb4cf);
+  mask-image: radial-gradient(closest-side, rgb(0 0 0 / 0.42), rgb(0 0 0 / 0.14) 55%, transparent);
   pointer-events: none;
-  z-index: 100;
+  transition: opacity 600ms var(--ease-out), background-color 600ms var(--ease-out);
 }
 
-/* TV frame - subtle plastic texture (replaces wood grain) */
-.tv-frame::before {
+.tv-cabinet {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  padding: 16px 16px 12px;
+  border-radius: 18px;
+  background: linear-gradient(170deg, var(--plastic-light), var(--plastic) 22%, var(--plastic-dark));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    inset 0 -2px 3px rgb(0 0 0 / 0.5),
+    0 18px 36px rgb(0 0 0 / 0.55);
+}
+
+.tv-feet {
+  position: relative;
+  height: 10px;
+  margin-inline: 9%;
+  background: linear-gradient(90deg, #0c0b0b 13%, transparent 13% 87%, #0c0b0b 87%);
+}
+
+.tv-badge {
+  text-align: center;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 24px;
+  color: var(--ink-dim);
+}
+
+.tv-panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.channel-keys {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.speaker { display: none; }
+
+@media (min-width: 720px) {
+  .tv {
+    width: min(100%, 1160px, max(620px, calc((100svh - 234px) * 4 / 3 + 260px)));
+  }
+
+  .tv-cabinet {
+    grid-template-columns: minmax(0, 1fr) 160px;
+    gap: 0 24px;
+    padding: 24px 24px 10px;
+    border-radius: 22px;
+  }
+
+  .tv-panel {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto 1fr;
+  }
+
+  .channel-keys { grid-template-columns: 1fr 1fr; }
+
+  .tv-badge { margin-top: 10px; }
+}
+
+/* Narrower sets have no room left under the keys */
+@media (min-width: 900px) {
+  .speaker {
+    display: block;
+    min-height: 0;
+    margin-top: 6px;
+    border-radius: 6px;
+    background: repeating-linear-gradient(#0d0c0c 0 4px, #353334 4px 5px, var(--plastic) 5px 10px);
+  }
+}
+
+/* ---------- Controls ---------- */
+
+.led {
+  display: grid;
+  place-items: center;
+  height: 64px;
+  border-radius: 8px;
+  font-family: var(--font-screen);
+  font-size: 56px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-indent: 0.06em;
+  color: #6b2a24;
+  background: #120706;
+  box-shadow: inset 0 3px 8px #000, 0 1px 0 rgb(255 255 255 / 0.1);
+}
+
+.led-on {
+  color: var(--led);
+  text-shadow: 0 0 14px rgb(255 74 58 / 0.55);
+}
+
+.key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border-radius: 8px;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--key);
+  background: linear-gradient(#474445, #343233);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 3px 0 #0f0e0e, 0 5px 8px rgb(0 0 0 / 0.4);
+  cursor: pointer;
+  transition: color 150ms, background-color 150ms, box-shadow 150ms, translate 150ms var(--ease-out);
+}
+
+.key:hover:not(:disabled) {
+  background: linear-gradient(#565253, #403d3e);
+}
+
+/* Pressed in and lit up */
+.key:active:not(:disabled),
+.key[aria-pressed='true'] {
+  translate: 0 2px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 1px 0 #0f0e0e;
+}
+
+.key[aria-pressed='true'],
+.key[aria-pressed='true']:hover {
+  color: #17130f;
+  background: var(--key);
+}
+
+.key:disabled {
+  color: #9b9590;
+  cursor: not-allowed;
+}
+
+.power-key {
+  gap: 8px;
+  min-height: 64px;
+  font-size: 18px;
+}
+
+/* Only the icon lights up, so the button never outshines the picture */
+.power-key,
+.power-key[aria-pressed='true'],
+.power-key[aria-pressed='true']:hover {
+  color: var(--ink);
+  background: linear-gradient(#474445, #343233);
+}
+
+.power-key[aria-pressed='true'] svg {
+  color: var(--led);
+  filter: drop-shadow(0 0 5px rgb(255 74 58 / 0.7));
+}
+
+/* ---------- Screen ---------- */
+
+.bezel {
+  padding: 12px;
+  border-radius: 16px;
+  background: #0b0a0a;
+  box-shadow: inset 0 3px 10px #000, 0 1px 0 rgb(255 255 255 / 0.12);
+}
+
+.crt {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 4.5% / 6%;
+  background: #000;
+}
+
+.crt-picture,
+.crt-off,
+.crt-glass,
+.static-noise {
+  position: absolute;
+  inset: 0;
+}
+
+/* Scanlines, darker corners and a soft reflection, above whatever is showing */
+.crt-glass {
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    linear-gradient(155deg, rgb(255 255 255 / 0.07), transparent 32%),
+    repeating-linear-gradient(transparent 0 2px, rgb(0 0 0 / 0.12) 2px 4px);
+  box-shadow: inset 0 0 60px rgb(0 0 0 / 0.55);
+}
+
+.crt-off {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 40%, #2b2f2c, #161917 75%);
+  cursor: pointer;
+}
+
+.crt-hint {
+  font-family: var(--font-screen);
+  font-size: clamp(1.5rem, 5cqw, 2.25rem);
+  color: #a9b8ac;
+  animation: hint-in 300ms 450ms backwards;
+}
+
+.osd {
+  position: absolute;
+  top: 7%;
+  right: 7%;
+  max-width: 86%;
+  text-align: right;
+  font-family: var(--font-screen);
+  line-height: 1;
+  color: var(--osd);
+  text-shadow: 0 0 3px #000, 0 0 3px #000, 2px 2px 0 #000;
+  pointer-events: none;
+  animation: osd-fade 3.2s linear forwards;
+}
+
+.static-noise {
+  background-color: #8a8a8a;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4 0 0 0 -1.6'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: static-jump 240ms steps(1) infinite;
+}
+
+.test-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.test-card-caption {
+  padding: 5% 6% 8%;
+  text-align: center;
+  font-family: var(--font-screen);
+  line-height: 1.1;
+  color: var(--ink);
+  background: #111;
+}
+
+/* ---------- Motion ---------- */
+
+/* Switching on: the picture opens from a bright line. Switching off: it folds back to a dot. */
+.crt-picture {
+  animation: crt-open 520ms var(--ease-out);
+}
+
+.crt-picture::after {
   content: '';
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-image: 
-    linear-gradient(105deg, transparent 48%, rgba(255, 255, 255, 0.02) 50%, transparent 52%),
-    linear-gradient(75deg, transparent 48%, rgba(255, 255, 255, 0.015) 50%, transparent 52%);
-  border-radius: 16px;
+  inset: 0;
+  background: #eaf4ff;
+  opacity: 0;
   pointer-events: none;
-  z-index: 1;
+  animation: crt-flash 520ms ease-out;
 }
 
-/* Enhanced static lines effect */
-.static-lines {
-  background: repeating-linear-gradient(
-    0deg,
-    transparent,
-    transparent 2px,
-    rgba(255, 255, 255, 0.04) 2px,
-    rgba(255, 255, 255, 0.04) 4px
-  );
-  animation: staticMove 0.08s infinite;
+.crt-collapse {
+  position: absolute;
+  inset: 0;
+  background: #eaf4ff;
+  opacity: 0;
+  animation: crt-close 420ms ease-in;
 }
 
-/* Static noise effect */
-.static-noise {
-  background-image: 
-    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    radial-gradient(circle at 60% 70%, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-  background-size: 50px 50px, 30px 30px, 40px 40px;
-  animation: staticNoise 0.2s infinite;
+@keyframes crt-open {
+  from { clip-path: inset(49.7% 0); }
 }
 
-@keyframes flicker {
-  0%, 100% { 
-    opacity: 1; 
-    transform: scale(1);
-  }
-  25% { 
-    opacity: 0.95; 
-    transform: scale(1.01);
-  }
-  50% { 
-    opacity: 0.85; 
-    transform: scale(0.99);
-  }
-  75% { 
-    opacity: 0.9; 
-    transform: scale(1.005);
-  }
+@keyframes crt-flash {
+  from { opacity: 1; }
 }
 
-/* Brief brightness dip when a picture appears */
-@keyframes tune-in {
-  0% { opacity: 0.88; }
-  50% { opacity: 0.94; }
-  100% { opacity: 1; }
+@keyframes crt-close {
+  0% { opacity: 0.9; transform: scale(1); }
+  45% { opacity: 1; transform: scale(1, 0.006); }
+  85% { opacity: 1; transform: scale(0.01, 0.006); }
+  100% { opacity: 0; transform: scale(0.01, 0.006); }
 }
 
-/* Channel title: hold, then fade away */
-@keyframes title-fade {
+@keyframes hint-in {
+  from { opacity: 0; }
+}
+
+@keyframes osd-fade {
   0%, 90% { opacity: 1; visibility: visible; }
   100% { opacity: 0; visibility: hidden; }
 }
 
-@keyframes staticMove {
-  0% { 
-    transform: translateY(0) translateX(0); 
-  }
-  25% {
-    transform: translateY(2px) translateX(1px);
-  }
-  50% {
-    transform: translateY(4px) translateX(0);
-  }
-  75% {
-    transform: translateY(2px) translateX(-1px);
-  }
-  100% { 
-    transform: translateY(0) translateX(0); 
-  }
+@keyframes static-jump {
+  0% { background-position: 0 0; }
+  25% { background-position: 90px 40px; }
+  50% { background-position: 30px 130px; }
+  75% { background-position: 160px 80px; }
 }
 
-@keyframes staticNoise {
-  0% {
-    background-position: 0% 0%, 0% 0%, 0% 0%;
-  }
-  100% {
-    background-position: 100% 100%, 50% 50%, 75% 25%;
-  }
-}
-
-@keyframes pulse-custom {
-  0%, 100% {
-    box-shadow: 
-      0 0 18px rgba(0, 255, 255, 0.5),
-      0 6px 15px rgba(0, 0, 0, 0.5),
-      inset 0 3px 8px rgba(255, 255, 255, 0.1);
-    transform: scale(1.08);
-  }
-  50% {
-    box-shadow: 
-      0 0 25px rgba(0, 255, 255, 0.7),
-      0 8px 20px rgba(0, 0, 0, 0.5),
-      inset 0 4px 10px rgba(255, 255, 255, 0.15);
-    transform: scale(1.1);
-  }
-}
-
-@keyframes glow {
-  0%, 100% {
-    text-shadow: 
-      0 0 15px rgba(255, 80, 80, 0.9),
-      0 0 30px rgba(255, 80, 80, 0.5),
-      0 0 45px rgba(255, 80, 80, 0.2);
-  }
-  50% {
-    text-shadow: 
-      0 0 22px rgba(255, 80, 80, 1),
-      0 0 40px rgba(255, 80, 80, 0.65),
-      0 0 60px rgba(255, 80, 80, 0.3);
-  }
-}
-
-.animate-flicker {
-  animation: flicker 0.15s infinite;
-}
-
-.animate-pulse-custom {
-  animation: pulse-custom 2s infinite;
-}
-
-.animate-glow {
-  animation: glow 2s ease-in-out infinite;
-}
-
-.animate-tune-in {
-  animation: tune-in 0.12s ease-out;
-}
-
-.animate-title-fade {
-  animation: title-fade 2s linear forwards;
-}
-
-/* 80s/90s display font - LED/digital style */
-.font-display-80s {
-  font-family: 'Orbitron', 'Share Tech Mono', monospace;
-}
-
-/* Retro channel display font - VCR/LED readout style */
-.font-channel-display {
-  font-family: 'VT323', 'Share Tech Mono', monospace;
-}
-
-/* VCR on-screen display */
-.channel-title {
-  font-family: 'VT323', 'Share Tech Mono', monospace;
-  font-weight: 400;
-  animation: channel-led-glow 2.5s ease-in-out infinite;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  position: relative;
-}
-
-.channel-title::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent,
-    transparent 1px,
-    rgba(0, 0, 0, 0.2) 1px,
-    rgba(0, 0, 0, 0.2) 2px
-  );
-  pointer-events: none;
-  border-radius: inherit;
-}
-
-@keyframes channel-led-glow {
-  0%, 100% {
-    text-shadow: 
-      0 0 8px rgba(255, 50, 50, 0.9),
-      0 0 20px rgba(255, 50, 50, 0.45),
-      0 0 35px rgba(255, 50, 50, 0.2);
-  }
-  50% {
-    text-shadow: 
-      0 0 12px rgba(255, 50, 50, 1),
-      0 0 28px rgba(255, 50, 50, 0.6),
-      0 0 45px rgba(255, 50, 50, 0.3);
-  }
-}
-
-/* Smooth transitions for all interactive elements */
-button {
-  will-change: transform, box-shadow;
-}
-
-button:focus-visible {
-  outline: 3px solid #67e8f9;
-  outline-offset: 3px;
-}
-
-/* Enhanced screen bezel effect */
-.tv-frame {
-  position: relative;
-}
-
-.tv-frame::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  border-radius: 16px;
-  pointer-events: none;
-  box-shadow: 
-    inset 0 0 30px rgba(0, 0, 0, 0.5),
-    inset 0 0 60px rgba(0, 50, 80, 0.05);
-  z-index: 2;
-}
-
-/* CRT screen bezel - dark with subtle cyan edge */
-.crt-screen {
-  border-radius: 6px;
-  box-shadow: 
-    inset 0 0 50px rgba(0, 0, 0, 0.6),
-    0 0 0 2px #1a1a1a,
-    0 0 0 4px #2a2a2a,
-    0 0 0 6px rgba(80, 180, 200, 0.15);
-}
-
-/* Scanlines - subtler for 80s CRT */
-.scanlines::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent,
-    transparent 2px,
-    rgba(0, 0, 0, 0.12) 2px,
-    rgba(0, 0, 0, 0.12) 4px
-  );
-  pointer-events: none;
-  z-index: 5;
-}
-
-/* Respect visitors who ask their device for less motion */
+/* Respect visitors who ask their device for less motion: no flashes, jumps or movement */
 @media (prefers-reduced-motion: reduce) {
-  .static-lines,
   .static-noise,
-  .channel-title,
-  .animate-flicker,
-  .animate-tune-in,
-  .animate-pulse-custom,
-  .animate-glow {
+  .crt-picture::after {
     animation: none;
   }
+
+  .crt-picture { animation: hint-in 200ms; }
+  .crt-collapse { display: none; }
+  .key { transition: none; }
 }
