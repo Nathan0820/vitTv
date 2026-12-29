@@ -103,6 +103,10 @@
   gap: 8px;
 }
 
+@media (min-width: 360px) {
+  .channel-keys { grid-template-columns: repeat(6, 1fr); }
+}
+
 .speaker { display: none; }
 
 @media (min-width: 720px) {
@@ -122,7 +126,7 @@
     grid-template-rows: auto auto auto 1fr;
   }
 
-  .channel-keys { grid-template-columns: 1fr 1fr; }
+  .channel-keys { grid-template-columns: repeat(3, 1fr); }
 
   .tv-badge { margin-top: 10px; }
 }

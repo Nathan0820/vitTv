@@ -16,7 +16,7 @@ A retro-style TV interface built with React and Vite. Watch vintage shows or com
 | Key | Action |
 | --- | --- |
 | `P` | Power on/off |
-| `1` to `8` | Jump to a channel |
+| `1` to `12` | Jump to a channel (type `1` then `2` for channel 12) |
 | `←` / `→` | Previous / next channel |
 
 If you click on the video, YouTube takes over the keyboard. Click anywhere outside it to use these keys again.

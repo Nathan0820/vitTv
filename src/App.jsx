@@ -6,6 +6,8 @@ import { channels } from './channels'
 import { playPowerClick, playChannelSwitch, playStaticBurst, startHum, stopHum } from './utils/sounds'
 
 const STATIC_DURATION = 300
+// How long after one digit a second one still counts as part of the same number
+const DIGIT_WINDOW = 1000
 
 function App() {
   const [currentChannel, setCurrentChannel] = useState(1)
@@ -13,6 +15,7 @@ function App() {
   const [isSwitching, setIsSwitching] = useState(false)
   const [hasBeenOn, setHasBeenOn] = useState(false)
   const switchTimerRef = useRef(null)
+  const typedRef = useRef({ digits: '', time: 0 })
 
   const channel = channels.find(c => c.id === currentChannel)
 
@@ -40,7 +43,7 @@ function App() {
     }
   }, [isOn])
 
-  // Keyboard remote: 1-8 picks a channel, left/right surfs, P toggles power
+  // Keyboard remote: digits pick a channel (1 then 2 for channel 12), left/right surfs, P toggles power
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
@@ -51,8 +54,14 @@ function App() {
         const step = event.key === 'ArrowRight' ? 1 : -1
         const index = channels.findIndex(c => c.id === currentChannel)
         handleChannelChange(channels[(index + step + channels.length) % channels.length].id)
-      } else {
-        const match = channels.find(c => String(c.id) === event.key)
+      } else if (/^\d$/.test(event.key)) {
+        const { digits, time } = typedRef.current
+        const findChannel = (number) => channels.find(c => String(c.id) === number)
+        const combined = event.timeStamp - time < DIGIT_WINDOW ? digits + event.key : event.key
+        const number = findChannel(combined) ? combined : event.key
+        typedRef.current = { digits: number, time: event.timeStamp }
+
+        const match = findChannel(number)
         if (match) handleChannelChange(match.id)
       }
     }
