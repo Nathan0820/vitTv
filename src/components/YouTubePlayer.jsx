@@ -2,6 +2,8 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { getVideoId, loadYouTubeApi } from '../utils/youtube'
 
 const PLAYER_VARS = { autoplay: 1, controls: 0, disablekb: 1, fs: 0, playsinline: 1, rel: 0 }
+// Tuning in lands somewhere in the first minute, as if the show was already on
+const MAX_START_SECONDS = 60
 const ENDED = 0
 const PLAYING = 1
 const UNSTARTED = -1
@@ -18,12 +20,14 @@ export default function YouTubePlayer({ programs, programIndex, isOn, onPicture,
   const errorsRef = useRef(0)
   const [player, setPlayer] = useState(null)
 
+  // The line-up is run from here, because YouTube's own playlists report false errors
+  // when channels change quickly
   const playNext = useEffectEvent((target) => {
     const next = (loadedRef.current.index + 1) % programs.length
-    loadedRef.current.index = next
+    loadedRef.current = { programs, index: next }
     onProgramChange(next)
     onPicture('tuning')
-    target.playVideoAt(next)
+    target.loadVideoById(getVideoId(programs[next].videoId))
   })
 
   const handleState = useEffectEvent(({ target, data }) => {
@@ -31,18 +35,11 @@ export default function YouTubePlayer({ programs, programIndex, isOn, onPicture,
 
     if (data === PLAYING) {
       errorsRef.current = 0
-      // The player moves on to the next program by itself, so check which one this is
-      const index = target.getPlaylistIndex()
-      if (index >= 0 && index !== loadedRef.current.index) {
-        loadedRef.current.index = index
-        onProgramChange(index)
-      }
       onPicture('playing')
     } else if (data === UNSTARTED) {
       onPicture('tuning')
     } else if (data === ENDED) {
-      onPicture('tuning')
-      if (loadedRef.current.index === programs.length - 1) playNext(target)
+      playNext(target)
     }
   })
 
@@ -101,7 +98,8 @@ export default function YouTubePlayer({ programs, programIndex, isOn, onPicture,
     if (loaded?.programs === programs && loaded.index === programIndex) return
     loadedRef.current = { programs, index: programIndex }
     errorsRef.current = 0
-    player.loadPlaylist(programs.map(p => getVideoId(p.videoId)), programIndex)
+    const startSeconds = Math.floor(Math.random() * (MAX_START_SECONDS + 1))
+    player.loadVideoById(getVideoId(programs[programIndex].videoId), startSeconds)
   }, [player, isOn, programs, programIndex])
 
   return <div ref={hostRef} className="player" />
